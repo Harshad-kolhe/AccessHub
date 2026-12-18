@@ -2,8 +2,8 @@
 
 import { useState, useTransition } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
+import { SearchableSelect } from '@/components/searchable-select';
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 
 /**
@@ -48,38 +48,30 @@ export function CheckerForm({
     <FieldGroup className="grid gap-4 sm:grid-cols-2">
       <Field>
         <FieldLabel htmlFor="checker-user">Person</FieldLabel>
-        <Select value={selection.user} onValueChange={(value) => choose({ user: value })}>
-          <SelectTrigger id="checker-user" className="w-full">
-            <SelectValue placeholder="Pick a person" />
-          </SelectTrigger>
-          <SelectContent>
-            {people.map((person) => (
-              <SelectItem key={person.id} value={person.id}>
-                {person.name}
-                <span className="text-xs text-muted-foreground">{person.email}</span>
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <SearchableSelect
+          id="checker-user"
+          value={selection.user}
+          onValueChange={(value) => choose({ user: value })}
+          placeholder="Pick a person"
+          searchPlaceholder="Search name or email…"
+          emptyText="No one matches."
+          options={people.map((person) => ({ value: person.id, label: person.name, hint: person.email, keywords: [person.email] }))}
+        />
       </Field>
       <Field>
         <FieldLabel htmlFor="checker-permission" className="flex items-center gap-2">
           Permission
           {pending && <Spinner className="size-3.5" />}
         </FieldLabel>
-        <Select value={selection.permission} onValueChange={(value) => choose({ permission: value })}>
-          <SelectTrigger id="checker-permission" className="w-full">
-            <SelectValue placeholder="Pick a permission" />
-          </SelectTrigger>
-          <SelectContent>
-            {permissions.map((p) => (
-              <SelectItem key={p.code} value={p.code}>
-                {p.label}
-                <span className="font-mono text-xs text-muted-foreground">{p.code}</span>
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <SearchableSelect
+          id="checker-permission"
+          value={selection.permission}
+          onValueChange={(value) => choose({ permission: value })}
+          placeholder="Pick a permission"
+          searchPlaceholder="Search permissions…"
+          emptyText="No permission matches."
+          options={permissions.map((p) => ({ value: p.code, label: p.label, hint: <span className="font-mono">{p.code}</span>, keywords: [p.code] }))}
+        />
       </Field>
     </FieldGroup>
   );
