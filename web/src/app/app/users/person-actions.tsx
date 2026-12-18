@@ -7,6 +7,7 @@ import { BandMarker, RoleBadge, roleBand } from '@/components/access';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { ExpiryPicker } from '@/components/expiry-picker';
 import { FormDialog } from '@/components/form-dialog';
+import { SearchableSelect } from '@/components/searchable-select';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {
@@ -18,7 +19,6 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Spinner } from '@/components/ui/spinner';
 import { formatDate } from '@/lib/format';
@@ -259,20 +259,21 @@ function RolesDialog({
                 <FieldLabel htmlFor={`grant-${person.id}`} className="sr-only">
                   Role
                 </FieldLabel>
-                <Select value={roleId} onValueChange={setRoleId}>
-                  <SelectTrigger id={`grant-${person.id}`} className="w-full">
-                    <SelectValue placeholder="Pick a role" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {available.map((role) => (
-                      <SelectItem key={role.id} value={role.id} disabled={role.missing.length > 0}>
-                        <BandMarker band={roleBand(role.name)} />
-                        {role.name}
-                        {role.missing.length > 0 && <span className="text-xs text-muted-foreground">needs {role.missing.join(', ')}</span>}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <SearchableSelect
+                  id={`grant-${person.id}`}
+                  value={roleId}
+                  onValueChange={setRoleId}
+                  placeholder="Pick a role"
+                  searchPlaceholder="Search roles…"
+                  emptyText="No role matches."
+                  options={available.map((role) => ({
+                    value: role.id,
+                    label: role.name,
+                    icon: <BandMarker band={roleBand(role.name)} />,
+                    hint: role.missing.length > 0 ? `needs ${role.missing.join(', ')}` : undefined,
+                    disabled: role.missing.length > 0,
+                  }))}
+                />
               </Field>
               <ExpiryPicker key={pickerKey} idPrefix={`grant-${person.id}`} onChange={setExpiresAtUtc} />
               <Button onClick={grant} disabled={pending || !roleId || expiresAtUtc === undefined} className="justify-self-start">

@@ -111,7 +111,7 @@ export function PermissionMatrix({
                           disabled={pending}
                           onCheckedChange={() => toggle(role, permission.code)}
                           aria-label={`${role.name}: ${permission.code}`}
-                          className="size-5"
+                          className="mx-auto size-5"
                         />
                       )}
                     </td>

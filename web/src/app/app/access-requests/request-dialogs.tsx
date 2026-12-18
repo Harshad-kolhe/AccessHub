@@ -6,9 +6,9 @@ import { toast } from 'sonner';
 import { BandMarker, PermissionCode, roleBand } from '@/components/access';
 import { ExpiryPicker } from '@/components/expiry-picker';
 import { FormDialog } from '@/components/form-dialog';
+import { SearchableSelect } from '@/components/searchable-select';
 import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { formatDate } from '@/lib/format';
@@ -72,43 +72,39 @@ export function RequestAccessDialog({
     >
       <Field>
         <FieldLabel htmlFor="request-permission">What do you need to do?</FieldLabel>
-        <Select
+        <SearchableSelect
+          id="request-permission"
           value={permission}
           onValueChange={(value) => {
             setPermission(value);
             setRoleId('');
           }}
-        >
-          <SelectTrigger id="request-permission" className="w-full">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ANY}>Show every role</SelectItem>
-            {missingPermissions.map((p) => (
-              <SelectItem key={p.code} value={p.code}>
-                {p.label}
-                <span className="font-mono text-xs text-muted-foreground">{p.code}</span>
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          searchPlaceholder="Search permissions…"
+          emptyText="No permission matches."
+          options={[
+            { value: ANY, label: 'Show every role' },
+            ...missingPermissions.map((p) => ({ value: p.code, label: p.label, hint: <span className="font-mono">{p.code}</span>, keywords: [p.code] })),
+          ]}
+        />
       </Field>
       <Field>
         <FieldLabel htmlFor="request-role">Role</FieldLabel>
-        <Select value={roleId} onValueChange={setRoleId} disabled={candidates.length === 0}>
-          <SelectTrigger id="request-role" className="w-full">
-            <SelectValue placeholder={candidates.length === 0 ? 'No role grants that yet' : 'Pick a role'} />
-          </SelectTrigger>
-          <SelectContent>
-            {candidates.map((role) => (
-              <SelectItem key={role.id} value={role.id}>
-                <BandMarker band={roleBand(role.name)} />
-                {role.name}
-                <span className="text-xs text-muted-foreground">{role.permissionCodes.length} permissions</span>
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <SearchableSelect
+          id="request-role"
+          value={roleId}
+          onValueChange={setRoleId}
+          disabled={candidates.length === 0}
+          placeholder={candidates.length === 0 ? 'No role grants that yet' : 'Pick a role'}
+          searchPlaceholder="Search roles…"
+          emptyText="No role matches."
+          options={candidates.map((role) => ({
+            value: role.id,
+            label: role.name,
+            icon: <BandMarker band={roleBand(role.name)} />,
+            hint: `${role.permissionCodes.length} permissions`,
+            keywords: role.permissionCodes,
+          }))}
+        />
         {chosen && (
           <div className="flex flex-wrap gap-1.5 pt-1" aria-label={`${chosen.name} grants`}>
             {sortPermissionCodes(chosen.permissionCodes).map((code) => (

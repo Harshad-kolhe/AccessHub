@@ -4,10 +4,10 @@ import { useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FileDownIcon, XIcon } from 'lucide-react';
+import { SearchableSelect } from '@/components/searchable-select';
 import { Button } from '@/components/ui/button';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 import type { AuditFacets } from '@/lib/types';
 import { ENTITY_LABELS, auditHref, type AuditFilters as Filters } from './filters';
@@ -51,51 +51,35 @@ export function AuditFilters({ filters: fromUrl, facets, exportHref }: { filters
         </Field>
         <Field>
           <FieldLabel htmlFor="audit-actor">Who</FieldLabel>
-          <Select value={filters.actor ?? ALL} onValueChange={(value) => set({ actor: value === ALL ? undefined : value })}>
-            <SelectTrigger id="audit-actor" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL}>Anyone</SelectItem>
-              {facets.actors.map((actor) => (
-                <SelectItem key={actor.id} value={actor.id}>
-                  {actor.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <SearchableSelect
+            id="audit-actor"
+            value={filters.actor ?? ALL}
+            onValueChange={(value) => set({ actor: value === ALL ? undefined : value })}
+            searchPlaceholder="Search people…"
+            emptyText="No one matches."
+            options={[{ value: ALL, label: 'Anyone' }, ...facets.actors.map((actor) => ({ value: actor.id, label: actor.name }))]}
+          />
         </Field>
         <Field>
           <FieldLabel htmlFor="audit-entity">What</FieldLabel>
-          <Select value={filters.entity ?? ALL} onValueChange={(value) => set({ entity: value === ALL ? undefined : value })}>
-            <SelectTrigger id="audit-entity" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL}>Everything</SelectItem>
-              {facets.entityTypes.map((type) => (
-                <SelectItem key={type} value={type}>
-                  {ENTITY_LABELS[type] ?? type}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <SearchableSelect
+            id="audit-entity"
+            value={filters.entity ?? ALL}
+            onValueChange={(value) => set({ entity: value === ALL ? undefined : value })}
+            options={[{ value: ALL, label: 'Everything' }, ...facets.entityTypes.map((type) => ({ value: type, label: ENTITY_LABELS[type] ?? type }))]}
+          />
         </Field>
         <Field>
           <FieldLabel htmlFor="audit-action">Action</FieldLabel>
-          <Select value={filters.action ?? ALL} onValueChange={(value) => set({ action: value === ALL ? undefined : value })}>
-            <SelectTrigger id="audit-action" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL}>Any action</SelectItem>
-              {facets.actions.map((action) => (
-                <SelectItem key={action} value={action}>
-                  {action.replace(/([a-z])([A-Z])/g, '$1 $2')}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <SearchableSelect
+            id="audit-action"
+            value={filters.action ?? ALL}
+            onValueChange={(value) => set({ action: value === ALL ? undefined : value })}
+            options={[
+              { value: ALL, label: 'Any action' },
+              ...facets.actions.map((action) => ({ value: action, label: action.replace(/([a-z])([A-Z])/g, '$1 $2') })),
+            ]}
+          />
         </Field>
         <div className="flex items-end gap-2">
           <Button asChild variant="outline">
